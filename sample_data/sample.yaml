@@ -1,0 +1,24 @@
+- entry: "hello"
+  info: "Greeting"
+  phone: "halo"
+  defs:
+    - type: "intj."
+      entry: "Used as a greeting or to begin a telephone conversation."
+- entry: "book"
+  info: "Noun"
+  phone: "buk"
+  defs:
+    - type: "n."
+      entry: "A written or printed work consisting of pages glued or sewn together along one side."
+- entry: "computer"
+  info: "Noun"
+  phone: "kompyuter"
+  defs:
+    - type: "n."
+      entry: "An electronic device for storing and processing data, typically in binary form."
+- entry: "ditto"
+  info: "Noun"
+  phone: "dito"
+  defs:
+    - type: "n."
+      entry: "The same thing as before or a customizable mobile dictionary app."

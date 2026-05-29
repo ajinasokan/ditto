@@ -5,95 +5,85 @@ import 'word.dart';
 
 @pragma("model", "patchWith")
 class OlamStore extends Store {
-  bool storeLoaded = false;
+  bool storeLoaded;
 
-  String query = "";
-  List<Word> searchResults = [];
+  String query;
+  List<Word> searchResults;
 
   @pragma('json:recent')
-  List<Entry> recent = [];
+  List<Entry> recent;
 
   @pragma('json:bookmarks')
-  List<Entry> bookmarks = [];
+  List<Entry> bookmarks;
 
   @pragma('json:night_mode')
-  bool nightMode = false;
+  bool nightMode;
 
   @pragma('json:easy_paste')
-  bool easyPaste = false;
+  bool easyPaste;
 
   @pragma('json:clipped_string')
-  String clippedString = "";
+  String clippedString;
 
-  List<String> words = [];
-  List<String> hashes = [];
+  List<String> words;
+  List<String> hashes;
+  List<Word> parsedWords;
 
-  Entry selectedEntry = Entry();
+  Entry selectedEntry;
 
   @pragma('json:selected_tts')
-  String selectedTTSLanguage = "Default";
+  String selectedTTSLanguage;
 
   @pragma('json:tts_langs')
-  Map<String, dynamic> ttsLanguages = {"Default": "default"};
+  Map<String, dynamic> ttsLanguages;
 
   OlamStore({
-    this.storeLoaded,
-    this.query,
-    this.searchResults,
-    this.recent,
-    this.bookmarks,
-    this.nightMode,
-    this.easyPaste,
-    this.clippedString,
-    this.words,
-    this.selectedEntry,
-    this.selectedTTSLanguage,
-    this.ttsLanguages,
-  }) {
-    init();
-  }
+    this.storeLoaded = false,
+    this.query = "",
+    List<Word>? searchResults,
+    List<Entry>? recent,
+    List<Entry>? bookmarks,
+    this.nightMode = false,
+    this.easyPaste = false,
+    this.clippedString = "",
+    List<String>? words,
+    List<String>? hashes,
+    List<Word>? parsedWords,
+    Entry? selectedEntry,
+    this.selectedTTSLanguage = "Default",
+    Map<String, dynamic>? ttsLanguages,
+  })  : searchResults = searchResults ?? [],
+        recent = recent ?? [],
+        bookmarks = bookmarks ?? [],
+        words = words ?? [],
+        hashes = hashes ?? [],
+        parsedWords = parsedWords ?? [],
+        selectedEntry = selectedEntry ?? Entry(),
+        ttsLanguages = ttsLanguages ?? {"Default": "default"};
 
-  void init() {
-    if (storeLoaded == null) storeLoaded = false;
-    if (query == null) query = "";
-    if (searchResults == null) searchResults = [];
-    if (recent == null) recent = [];
-    if (bookmarks == null) bookmarks = [];
-    if (nightMode == null) nightMode = false;
-    if (easyPaste == null) easyPaste = false;
-    if (clippedString == null) clippedString = "";
-    if (words == null) words = [];
-    if (selectedEntry == null) selectedEntry = Entry();
-    if (selectedTTSLanguage == null) selectedTTSLanguage = "Default";
-    if (ttsLanguages == null) ttsLanguages = {"Default": "default"};
-  }
-
-  void patch(Map _data) {
-    if (_data == null) return null;
-    recent = (_data['recent'] ?? [])
-        .map((i) => Entry.fromMap(i))
+  void patch(Map data) {
+    recent = (data['recent'] ?? [])
+        .map((i) => Entry.fromMap(i as Map))
         .toList()
         .cast<Entry>();
-    bookmarks = (_data['bookmarks'] ?? [])
-        .map((i) => Entry.fromMap(i))
+    bookmarks = (data['bookmarks'] ?? [])
+        .map((i) => Entry.fromMap(i as Map))
         .toList()
         .cast<Entry>();
-    nightMode = _data['night_mode'];
-    easyPaste = _data['easy_paste'];
-    clippedString = _data['clipped_string'];
-    selectedTTSLanguage = _data['selected_tts'];
-    ttsLanguages = _data['tts_langs'];
-    init();
+    nightMode = (data['night_mode'] ?? false) as bool;
+    easyPaste = (data['easy_paste'] ?? false) as bool;
+    clippedString = (data['clipped_string'] ?? "") as String;
+    selectedTTSLanguage = (data['selected_tts'] ?? "Default") as String;
+    ttsLanguages = (data['tts_langs'] ?? {"Default": "default"}) as Map<String, dynamic>;
   }
 
   factory OlamStore.fromMap(Map data) {
-    if (data == null) return null;
     return OlamStore()..patch(data);
   }
 
   Map<String, dynamic> toMap() => {
-        'recent': recent?.map((i) => i.toMap())?.toList(),
-        'bookmarks': bookmarks?.map((i) => i.toMap())?.toList(),
+        'recent': recent.map((i) => i.toMap()).toList(),
+        'bookmarks': bookmarks.map((i) => i.toMap()).toList(),
         'night_mode': nightMode,
         'easy_paste': easyPaste,
         'clipped_string': clippedString,
@@ -104,15 +94,14 @@ class OlamStore extends Store {
   Map<String, dynamic> serialize() => {
         'storeLoaded': storeLoaded,
         'query': query,
-        'searchResults':
-            searchResults.map((dynamic i) => i?.serialize()).toList(),
-        'recent': recent.map((dynamic i) => i?.serialize()).toList(),
-        'bookmarks': bookmarks.map((dynamic i) => i?.serialize()).toList(),
+        'searchResults': searchResults.map((i) => i.serialize()).toList(),
+        'recent': recent.map((i) => i.serialize()).toList(),
+        'bookmarks': bookmarks.map((i) => i.serialize()).toList(),
         'nightMode': nightMode,
         'easyPaste': easyPaste,
         'clippedString': clippedString,
         'words': words,
-        'selectedEntry': selectedEntry?.serialize(),
+        'selectedEntry': selectedEntry.serialize(),
         'selectedTTSLanguage': selectedTTSLanguage,
         'ttsLanguages': ttsLanguages,
       };
@@ -127,6 +116,8 @@ class OlamStore extends Store {
     easyPaste = clone.easyPaste;
     clippedString = clone.clippedString;
     words = clone.words;
+    hashes = clone.hashes;
+    parsedWords = clone.parsedWords;
     selectedEntry = clone.selectedEntry;
     selectedTTSLanguage = clone.selectedTTSLanguage;
     ttsLanguages = clone.ttsLanguages;
@@ -142,11 +133,13 @@ class OlamStore extends Store {
         easyPaste: from.easyPaste,
         clippedString: from.clippedString,
         words: from.words,
+        hashes: from.hashes,
+        parsedWords: from.parsedWords,
         selectedEntry: from.selectedEntry,
         selectedTTSLanguage: from.selectedTTSLanguage,
         ttsLanguages: from.ttsLanguages,
       );
 
   factory OlamStore.fromJson(String data) =>
-      OlamStore.fromMap(json.decode(data));
+      OlamStore.fromMap(json.decode(data) as Map);
 }

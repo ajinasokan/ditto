@@ -7,21 +7,26 @@ class Word {
   int definitionCount;
 
   Word({
-    this.word,
-    this.offset,
-    this.definitionCount,
+    this.word = "",
+    this.offset = 0,
+    this.definitionCount = 0,
   });
 
-  void patch(Map _data) {
-    if (_data == null) return null;
+  void patch(Map data) {
+    word = (data['word'] ?? "") as String;
+    offset = (data['offset'] ?? 0) as int;
+    definitionCount = (data['definitionCount'] ?? 0) as int;
   }
 
   factory Word.fromMap(Map data) {
-    if (data == null) return null;
     return Word()..patch(data);
   }
 
-  Map<String, dynamic> toMap() => {};
+  Map<String, dynamic> toMap() => {
+        'word': word,
+        'offset': offset,
+        'definitionCount': definitionCount,
+      };
   String toJson() => json.encode(toMap());
   Map<String, dynamic> serialize() => {
         'word': word,
@@ -35,5 +40,5 @@ class Word {
         definitionCount: from.definitionCount,
       );
 
-  factory Word.fromJson(String data) => Word.fromMap(json.decode(data));
+  factory Word.fromJson(String data) => Word.fromMap(json.decode(data) as Map);
 }

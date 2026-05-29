@@ -10,6 +10,16 @@ class Entry {
   String info;
   List<Definition> definitions;
 
+  Entry({
+    this.word = "",
+    this.hash = "",
+    this.phone = "",
+    this.index = 0,
+    this.offset = 0,
+    this.info = "",
+    List<Definition>? definitions,
+  }) : definitions = definitions ?? [];
+
   Map toMap() {
     return {
       "word": word,
@@ -20,17 +30,17 @@ class Entry {
 
   List<int> toBytes() {
     List<int> defBytes = [];
-    definitions.forEach((def) {
+    for (var def in definitions) {
       defBytes.addAll(def.toBytes());
-    });
+    }
     var wordBytes = utf8.encode(word);
     var infoBytes = utf8.encode(info);
-    return []
-      ..addAll(intToBytes(
-          wordBytes.length + infoBytes.length + defBytes.length + 12))
-      ..addAll(intToBytes(wordBytes.length))
-      ..addAll(wordBytes)
-      ..addAll(intToBytes(infoBytes.length))
+    return [...intToBytes(
+          wordBytes.length + infoBytes.length + defBytes.length + 12), ...intToBytes(wordBytes.length), ...wordBytes, ...intToBytes(infoBytes.length)]
+      
+      
+      
+      
       ..addAll(infoBytes)
       ..addAll(intToBytes(definitions.length))
       ..addAll(defBytes);
@@ -62,6 +72,11 @@ class Definition {
   String definition;
   String partOfSpeech;
 
+  Definition({
+    this.definition = "",
+    this.partOfSpeech = "",
+  });
+
   Map toMap() {
     return {
       "definition": definition,
@@ -72,11 +87,11 @@ class Definition {
   List<int> toBytes() {
     var defBytes = utf8.encode(definition);
     var posByts = utf8.encode(partOfSpeech);
-    return []
-      ..addAll(intToBytes(defBytes.length))
-      ..addAll(defBytes)
-      ..addAll(intToBytes(posByts.length))
-      ..addAll(posByts);
+    return [...intToBytes(defBytes.length), ...defBytes, ...intToBytes(posByts.length), ...posByts]
+      
+      
+      
+      ;
   }
 
   int fromBytes(List<int> bytes, [int offset = 0]) {
@@ -97,6 +112,6 @@ List<int> intToBytes(int val) {
 }
 
 int bytesToInt(List<int> bytes) {
-  Int8List list = new Int8List.fromList(bytes);
+  Int8List list = Int8List.fromList(bytes);
   return ByteData.view(list.buffer).getInt32(0);
 }

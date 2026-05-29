@@ -1,9 +1,9 @@
 import 'package:ditto/app.dart';
-import 'package:flutter/material.dart';
-import 'package:store_keeper/store_keeper.dart';
+
+
 
 class Bookmarks extends StatefulWidget {
-  const Bookmarks();
+  const Bookmarks({Key? key}) : super(key: key);
 
   @override
   BookmarksState createState() {
@@ -20,7 +20,7 @@ class BookmarksState extends State<Bookmarks> {
     ]);
     var bookmarks = (StoreKeeper.store as OlamStore).bookmarks;
     String count = "no";
-    if (bookmarks.length > 0) {
+    if (bookmarks.isNotEmpty) {
       count = bookmarks.length.toString();
     }
     return Column(
@@ -29,24 +29,24 @@ class BookmarksState extends State<Bookmarks> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
             Container(
-              margin: EdgeInsets.only(bottom: 8.0, left: 24.0),
+              margin: const EdgeInsets.only(bottom: 8.0, left: 24.0),
               child: Text(
                 "My bookmarks",
-                style: Theme.of(context).textTheme.subtitle2,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
             Container(
-              margin: EdgeInsets.only(bottom: 8.0, right: 24.0),
+              margin: const EdgeInsets.only(bottom: 8.0, right: 24.0),
               child: Text(
-                count + " items",
-                style: Theme.of(context).textTheme.subtitle2,
+                "$count items",
+                style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
           ],
         ),
         Expanded(
           child: ListView.builder(
-            padding: EdgeInsets.symmetric(vertical: 4.0),
+            padding: const EdgeInsets.symmetric(vertical: 4.0),
             itemCount: bookmarks.length,
             itemBuilder: (_, i) {
               return BookmarksItem(
@@ -59,7 +59,7 @@ class BookmarksState extends State<Bookmarks> {
                 onPress: () {
                   SetMeaning(bookmarks[i]);
                   Navigator.of(context)
-                      .push(CupertinoPageRoute(builder: (_) => Meaning()));
+                      .push(CupertinoPageRoute(builder: (_) => const Meaning()));
                 },
               );
             },

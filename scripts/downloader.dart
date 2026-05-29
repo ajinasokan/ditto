@@ -15,7 +15,7 @@ void main(List<String> args) async {
   log("download started");
 
   if (all || args.contains("olam")) {
-    downloadFromZip(
+    await downloadFromZip(
       url: URL_OLAM,
       src: "olam-enml.csv",
       dst: "olam.csv",
@@ -23,7 +23,7 @@ void main(List<String> args) async {
   }
 
   if (all || args.contains("datuk")) {
-    downloadFromZip(
+    await downloadFromZip(
       url: URL_DATUK,
       src: "datuk-master/datuk.yaml",
       dst: "datuk.yaml",
@@ -31,7 +31,7 @@ void main(List<String> args) async {
   }
 
   if (all || args.contains("alar")) {
-    downloadFromZip(
+    await downloadFromZip(
       url: URL_ALAR,
       src: "data-master/alar.yml",
       dst: "alar.yaml",
@@ -39,13 +39,53 @@ void main(List<String> args) async {
   }
 }
 
-void downloadFromZip({String url, String src, String dst}) async {
-  log("Downloading $url");
-  final zippedFile =
-      ZipDecoder().decodeBytes((await http.get(url)).bodyBytes).findFile(src);
+Future<void> downloadFromZip({required String url, required String src, required String dst}) async {
+  // 1. Check if the destination file already exists
+  if (File(dst).existsSync()) {
+    log("$dst already exists locally. Skipping download.");
+    return;
+  }
 
-  if (zippedFile.isCompressed) zippedFile.decompress();
+  // 2. Check if the zip file exists locally (cached)
+  final String zipFileName = url.split('/').last;
+  final File localZip = File(zipFileName);
+  List<int> bytes;
 
-  File(dst).writeAsBytes(zippedFile.content);
-  log("Finished downloading $dst");
+  if (localZip.existsSync()) {
+    log("Found local zip cached at $zipFileName, extracting...");
+    bytes = localZip.readAsBytesSync();
+  } else {
+    log("Downloading $url");
+    try {
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode == 200) {
+        bytes = response.bodyBytes;
+        // Cache the zip file locally
+        localZip.writeAsBytesSync(bytes);
+        log("Saved zip archive locally as $zipFileName");
+      } else {
+        log("Error: HTTP status ${response.statusCode} when downloading $url");
+        return;
+      }
+    } catch (e) {
+      log("Network error while downloading $url: $e");
+      return;
+    }
+  }
+
+  // Decode the archive
+  try {
+    final archive = ZipDecoder().decodeBytes(bytes);
+    final zippedFile = archive.findFile(src);
+
+    if (zippedFile != null) {
+      final content = zippedFile.content;
+      File(dst).writeAsBytesSync(content as List<int>);
+      log("Finished extracting $dst");
+    } else {
+      log("Error: file $src not found in zip");
+    }
+  } catch (e) {
+    log("Error decoding zip file $zipFileName: $e");
+  }
 }

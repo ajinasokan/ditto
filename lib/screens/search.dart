@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+// ignore_for_file: avoid_print
+
 import 'package:flutter/services.dart';
-import 'package:feather_icons_flutter/feather_icons_flutter.dart';
-import 'package:store_keeper/store_keeper.dart';
+
 
 import 'package:ditto/app.dart';
 
 class Search extends StatefulWidget {
-  const Search();
+  const Search({Key? key}) : super(key: key);
 
   @override
   SearchState createState() {
-    return new SearchState();
+    return SearchState();
   }
 }
 
@@ -38,9 +38,14 @@ class SearchState extends State<Search>
   void didChangeAppLifecycleState(AppLifecycleState state) async {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      var data = await Clipboard.getData(Clipboard.kTextPlain);
-      var text = data?.text ?? "";
-      CheckClippedString(text);
+      try {
+        var data = await Clipboard.getData(Clipboard.kTextPlain);
+        var text = data?.text ?? "";
+        CheckClippedString(text);
+      } catch (e) {
+        // Clipboard operations can fail on Web due to security/permission restrictions
+        print("Clipboard read failed: $e");
+      }
     }
   }
 
@@ -52,7 +57,7 @@ class SearchState extends State<Search>
       AddToRecent,
     ]);
 
-    OlamStore store = StoreKeeper.store;
+    OlamStore store = StoreKeeper.store as OlamStore;
     var recent = store.recent;
     var results = store.searchResults;
     var searchMode = editingController.text.trim() != "";
@@ -62,13 +67,13 @@ class SearchState extends State<Search>
     if (searchMode) {
       if (results.length == 100) {
         count = "~100";
-      } else if (results.length > 0) {
+      } else if (results.isNotEmpty) {
         count = results.length.toString();
       }
     } else {
       if (recent.length == 100) {
         count = "~100";
-      } else if (recent.length > 0) {
+      } else if (recent.isNotEmpty) {
         count = recent.length.toString();
       }
     }
@@ -84,7 +89,7 @@ class SearchState extends State<Search>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            margin: EdgeInsets.only(
+            margin: const EdgeInsets.only(
               left: 16.0,
               right: 16.0,
               bottom: 16.0,
@@ -92,12 +97,12 @@ class SearchState extends State<Search>
             ),
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(100)),
+                borderRadius: const BorderRadius.all(Radius.circular(100)),
                 color: Theme.of(context).cardColor,
                 boxShadow: [
                   BoxShadow(
                     color: Theme.of(context).primaryColor.withAlpha(20),
-                    offset: Offset(0.0, 2.0),
+                    offset: const Offset(0.0, 2.0),
                     blurRadius: 3.0,
                     spreadRadius: 0.0,
                   )
@@ -112,11 +117,11 @@ class SearchState extends State<Search>
                       autofocus: true,
                       controller: editingController,
                       onSubmitted: (query) {
-                        if (results.length > 0) {
+                        if (results.isNotEmpty) {
                           FocusScope.of(context).requestFocus(FocusNode());
                           FetchMeaning(results[0]);
                           Navigator.of(context).push(
-                            CupertinoPageRoute(builder: (_) => Meaning()),
+                            CupertinoPageRoute(builder: (_) => const Meaning()),
                           );
                         }
                       },
@@ -126,9 +131,9 @@ class SearchState extends State<Search>
                     ),
                   ),
                   SquareButton(
-                    padding: EdgeInsets.only(
+                    padding: const EdgeInsets.only(
                         top: 6.0, bottom: 8.0, right: 8.0, left: 8.0),
-                    icon: FeatherIcons.x,
+                    icon: Icons.close,
                     onPressed: () {
                       editingController.clear();
                     },
@@ -142,46 +147,46 @@ class SearchState extends State<Search>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Container(
-                margin: EdgeInsets.only(bottom: 8.0, left: 24.0),
+                margin: const EdgeInsets.only(bottom: 8.0, left: 24.0),
                 child: Text(
                   title,
-                  style: Theme.of(context).textTheme.subtitle2,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
               Container(
-                margin: EdgeInsets.only(bottom: 8.0, right: 24.0),
+                margin: const EdgeInsets.only(bottom: 8.0, right: 24.0),
                 child: Text(
                   count,
-                  style: Theme.of(context).textTheme.subtitle2,
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
             ],
           ),
           Expanded(
             child: ListView.builder(
-              padding: EdgeInsets.symmetric(vertical: 4.0),
+              padding: const EdgeInsets.symmetric(vertical: 4.0),
               itemCount: searchMode ? results.length : recent.length,
               itemBuilder: (_, i) {
-                if (searchMode)
+                if (searchMode) {
                   return SearchResult(
                     onPress: () {
                       FocusScope.of(context).requestFocus(FocusNode());
                       FetchMeaning(results[i]);
                       Navigator.of(context).push(
-                        CupertinoPageRoute(builder: (_) => Meaning()),
+                        CupertinoPageRoute(builder: (_) => const Meaning()),
                       );
                     },
                     title: results[i].word,
                     subtitle:
                         "${results[i].definitionCount} definition${results[i].definitionCount > 1 ? 's' : ''}",
                   );
-                else
+                } else {
                   return RecentItem(
                     onPress: () {
                       FocusScope.of(context).requestFocus(FocusNode());
                       SetMeaning(recent[i]);
                       Navigator.of(context)
-                          .push(CupertinoPageRoute(builder: (_) => Meaning()));
+                          .push(CupertinoPageRoute(builder: (_) => const Meaning()));
                     },
                     onDismiss: () {
                       FocusScope.of(context).requestFocus(FocusNode());
@@ -191,6 +196,7 @@ class SearchState extends State<Search>
                     subtitle:
                         "${recent[i].definitions.length} definition${recent[i].definitions.length > 1 ? 's' : ''}",
                   );
+                }
               },
             ),
           ),

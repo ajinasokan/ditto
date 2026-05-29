@@ -1,4 +1,6 @@
 import 'package:ditto/word_hashing.dart';
+import 'package:dart_phonetics/dart_phonetics.dart';
+import 'config.dart' as config;
 
 abstract class Flavour {
   String get name;
@@ -12,64 +14,40 @@ abstract class Flavour {
   String hashWord(String input);
 }
 
-class OlamFlavour extends Flavour {
+class CustomFlavour extends Flavour {
   @override
-  String get name => "olam";
+  String get name => config.appName;
 
   @override
-  String get bookmarkTab => "ശേഖരം";
+  String get title => config.appTitle;
 
   @override
-  String get about =>
-      """This app is built on top of [Olam](https://olam.in/) the open source English-Malayalam, Malayalam-Malayalam dictionary.
-      \nApp made with ❤ by [Ajin Asokan](https://ajinasokan.com).
-      """;
+  String get searchHint => config.searchHint;
 
   @override
-  String get searchHint => "english word / മലയാള പദം";
+  String get searchTab => config.searchTab;
 
   @override
-  String get searchTab => "തിരയുക";
+  String get bookmarkTab => config.bookmarkTab;
 
   @override
-  String get settingsTab => "സെറ്റിങ്സ്";
+  String get wordIndexTab => config.wordIndexTab;
 
   @override
-  String get title => "ഓളം";
+  String get settingsTab => config.settingsTab;
 
   @override
-  String get wordIndexTab => "പദമാലിക";
+  String get about => config.aboutText;
 
-  String hashWord(String input) => hashMalayalam(input);
+  @override
+  String hashWord(String input) {
+    if (config.phoneticLanguage == "kannada") {
+      return hashKannada(input);
+    } else if (config.phoneticLanguage == "malayalam") {
+      return hashMalayalam(input);
+    } else {
+      return DoubleMetaphone.withMaxLength(12).encode(input)?.primary ?? "";
+    }
+  }
 }
 
-class AlarFlavour extends Flavour {
-  @override
-  String get name => "alar";
-
-  @override
-  String get bookmarkTab => "ಸಂಗ್ರಹ";
-
-  @override
-  String get about =>
-      """This app is built on top of [Alar](https://alar.ink), V. Krishna's Kannada → English dictionary.
-      \nApp made with ❤ by [Ajin Asokan](https://ajinasokan.com).
-      """;
-
-  @override
-  String get searchHint => "eg: ಹೆಸರು, hesaru";
-
-  @override
-  String get searchTab => "ಹುಡುಕು";
-
-  @override
-  String get settingsTab => "ಸೆಟ್ಟಿಂಗ್ಸ್";
-
-  @override
-  String get title => "ಅಲರ್";
-
-  @override
-  String get wordIndexTab => "ಸೂಚಿ";
-
-  String hashWord(String input) => hashKannada(input);
-}

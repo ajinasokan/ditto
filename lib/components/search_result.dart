@@ -5,17 +5,21 @@ class SearchResult extends StatelessWidget {
   final String subtitle;
   final VoidCallback onPress;
 
-  SearchResult({this.title, this.subtitle, this.onPress});
+  const SearchResult({Key? key, 
+    required this.title,
+    required this.subtitle,
+    required this.onPress,
+  }) : super(key: key);
 
   Widget bullet() {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.black54,
         shape: BoxShape.circle,
       ),
       height: 4.0,
       width: 4.0,
-      margin: EdgeInsets.symmetric(horizontal: 4.0),
+      margin: const EdgeInsets.symmetric(horizontal: 4.0),
     );
   }
 
@@ -24,15 +28,15 @@ class SearchResult extends StatelessWidget {
     return Dismissible(
       key: Key(title),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(4.0)),
+            borderRadius: const BorderRadius.all(Radius.circular(4.0)),
             color: Theme.of(context).cardColor,
             boxShadow: [
               BoxShadow(
                 color: Theme.of(context).primaryColor.withAlpha(20),
-                offset: Offset(0.0, 2.0),
+                offset: const Offset(0.0, 2.0),
                 blurRadius: 3.0,
                 spreadRadius: 0.0,
               )

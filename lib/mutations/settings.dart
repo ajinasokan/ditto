@@ -5,6 +5,7 @@ class ToggleNightMode extends Mutation<OlamStore> {
 
   ToggleNightMode(this.enabled);
 
+  @override
   void exec() {
     store.nightMode = enabled;
     later(() => SaveStore());
@@ -16,6 +17,7 @@ class ToggleEasyPaste extends Mutation<OlamStore> {
 
   ToggleEasyPaste(this.enabled);
 
+  @override
   void exec() {
     store.easyPaste = enabled;
     later(() => SaveStore());
@@ -27,14 +29,15 @@ class CheckClippedString extends Mutation<OlamStore> {
 
   CheckClippedString(this.clip);
 
+  @override
   void exec() {
     if (!store.easyPaste) return;
 
-    var text = clip ?? "";
+    var text = clip;
     if (isAlpha(text) &&
-        text.length > 0 &&
+        text.isNotEmpty &&
         text.length < 15 &&
-        text != store.recent[0]?.word &&
+        (store.recent.isEmpty || text != store.recent[0].word) &&
         store.clippedString != text) {
       later(() => SetClippedString(clip));
     }
@@ -46,6 +49,7 @@ class SetClippedString extends Mutation<OlamStore> {
 
   SetClippedString(this.clip);
 
+  @override
   void exec() {
     store.clippedString = clip;
     later(() => SaveStore());

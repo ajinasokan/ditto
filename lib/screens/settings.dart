@@ -1,28 +1,25 @@
-import 'package:feather_icons_flutter/feather_icons_flutter.dart';
+// ignore_for_file: avoid_unnecessary_containers, use_build_context_synchronously
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 
 import '../app.dart';
-import '../utils.dart';
 
 class Settings extends StatelessWidget {
-  const Settings();
+  const Settings({Key? key}) : super(key: key);
 
   Widget header(BuildContext context, String title) {
     return Container(
-      padding: EdgeInsets.only(bottom: 16.0, left: 16.0),
+      padding: const EdgeInsets.only(bottom: 16.0, left: 16.0),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Colors.grey.withAlpha(50))),
       ),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.subtitle2,
+        style: Theme.of(context).textTheme.titleSmall,
       ),
     );
   }
@@ -42,11 +39,11 @@ class Settings extends StatelessWidget {
         children: <Widget>[
           header(context, "Addons"),
           ListTile(
-            leading: Icon(FeatherIcons.moon),
-            title: Text("Night mode"),
-            subtitle: Text("Switches to darker colors"),
+            leading: const Icon(Icons.dark_mode_outlined),
+            title: const Text("Night mode"),
+            subtitle: const Text("Switches to darker colors"),
             trailing: CupertinoSwitch(
-              activeColor: Theme.of(context).accentColor,
+              activeTrackColor: Theme.of(context).colorScheme.secondary,
               value: store.nightMode,
               onChanged: (newVal) {
                 ToggleNightMode(newVal);
@@ -54,11 +51,11 @@ class Settings extends StatelessWidget {
             ),
           ),
           ListTile(
-            leading: Icon(FeatherIcons.clipboard),
-            title: Text("Easy paste"),
-            subtitle: Text("Search with copied text"),
+            leading: const Icon(Icons.content_paste),
+            title: const Text("Easy paste"),
+            subtitle: const Text("Search with copied text"),
             trailing: CupertinoSwitch(
-              activeColor: Theme.of(context).accentColor,
+              activeTrackColor: Theme.of(context).colorScheme.secondary,
               value: store.easyPaste,
               onChanged: (newVal) {
                 ToggleEasyPaste(newVal);
@@ -66,8 +63,8 @@ class Settings extends StatelessWidget {
             ),
           ),
           ListTile(
-            leading: Icon(FeatherIcons.radio),
-            title: Text("Text to speech"),
+            leading: const Icon(Icons.radio_button_checked),
+            title: const Text("Text to speech"),
             subtitle: Text("Locale: ${store.selectedTTSLanguage}"),
             onTap: () {
               showDialog<void>(
@@ -76,22 +73,22 @@ class Settings extends StatelessWidget {
                   return AlertDialog(
                     title: Text(
                       'Available locales in device',
-                      style: Theme.of(context).textTheme.subtitle2.copyWith(
-                            color: Theme.of(context).textTheme.bodyText2.color,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            color: Theme.of(context).textTheme.bodyMedium?.color,
                           ),
                     ),
-                    titlePadding: EdgeInsets.only(
+                    titlePadding: const EdgeInsets.only(
                       top: 32,
                       left: 32,
                       right: 32,
                       bottom: 16,
                     ),
-                    contentPadding: EdgeInsets.only(bottom: 16),
+                    contentPadding: const EdgeInsets.only(bottom: 16),
                     content: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: store.ttsLanguages.keys.map((lang) {
                         return ListTile(
-                          contentPadding: EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             vertical: 0,
                             horizontal: 32,
                           ),
@@ -111,22 +108,22 @@ class Settings extends StatelessWidget {
           Container(height: 16),
           header(context, "Privacy"),
           ListTile(
-            title: Text("Clear recent searches"),
+            title: const Text("Clear recent searches"),
             onTap: () async {
               showDialog<void>(
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(
-                    content: Text('Do you want to clear recent searches?'),
+                    content: const Text('Do you want to clear recent searches?'),
                     actions: <Widget>[
-                      FlatButton(
-                        child: Text('Cancel'),
+                      TextButton(
+                        child: const Text('Cancel'),
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
                       ),
-                      FlatButton(
-                        child: Text('Clear'),
+                      TextButton(
+                        child: const Text('Clear'),
                         onPressed: () {
                           ClearRecent();
                           Navigator.of(context).pop();
@@ -139,22 +136,22 @@ class Settings extends StatelessWidget {
             },
           ),
           ListTile(
-            title: Text("Clear bookmarks"),
+            title: const Text("Clear bookmarks"),
             onTap: () async {
               showDialog<void>(
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(
-                    content: Text('Do you want to clear recent bookmarks?'),
+                    content: const Text('Do you want to clear recent bookmarks?'),
                     actions: <Widget>[
-                      FlatButton(
-                        child: Text('Cancel'),
+                      TextButton(
+                        child: const Text('Cancel'),
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
                       ),
-                      FlatButton(
-                        child: Text('Clear'),
+                      TextButton(
+                        child: const Text('Clear'),
                         onPressed: () {
                           ClearBookmarks();
                           Navigator.of(context).pop();
@@ -167,42 +164,68 @@ class Settings extends StatelessWidget {
             },
           ),
           ListTile(
-            title: Text("Export data"),
+            title: const Text("Export data"),
             onTap: () async {
-              if ((await Permission.storage.status).isPermanentlyDenied) {
-                Scaffold.of(context).showSnackBar(SnackBar(
-                  content: Text("Storage permission is permanently denied"),
-                  backgroundColor: Colors.red,
+              if (kIsWeb) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text("Export is not supported in the Web preview."),
                 ));
-                openAppSettings();
                 return;
               }
-              if (await Permission.storage.request().isGranted) {
-                final path = p.join("/sdcard", "${flavour.name}_export.json");
+              try {
+                final dir = await getApplicationDocumentsDirectory();
+                final path = p.join(dir.path, "${flavour.name}_export.json");
                 await File(path).writeAsString(store.toJson());
 
-                Scaffold.of(context).showSnackBar(SnackBar(
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text("Saved to $path"),
+                ));
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text("Export failed: $e"),
+                  backgroundColor: Colors.red,
                 ));
               }
             },
           ),
           ListTile(
-            title: Text("Import data"),
+            title: const Text("Import data"),
             onTap: () async {
-              FilePickerResult result = await FilePicker.platform.pickFiles(
-                type: FileType.custom,
-                allowedExtensions: ['json'],
-              );
-              if (result != null && result.paths.isNotEmpty) {
-                final json = await File(result.paths.first).readAsString();
-                store.patchWith(OlamStore.fromJson(json));
-                SaveStore();
-                await Future.delayed(Duration(milliseconds: 500));
-                LoadStore();
-                await Future.delayed(Duration(milliseconds: 100));
-                Scaffold.of(context).showSnackBar(SnackBar(
-                  content: Text("Import successful"),
+              if (kIsWeb) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text("Import is not supported in the Web preview."),
+                ));
+                return;
+              }
+              try {
+                FilePickerResult? result = await FilePicker.pickFiles(
+                  type: FileType.custom,
+                  allowedExtensions: ['json'],
+                );
+                if (result != null) {
+                  final file = result.files.single;
+                  String? json;
+                  if (file.path != null) {
+                    json = await File(file.path!).readAsString();
+                  } else if (file.bytes != null) {
+                    json = utf8.decode(file.bytes!);
+                  }
+
+                  if (json != null) {
+                    store.patchWith(OlamStore.fromJson(json));
+                    SaveStore();
+                    await Future.delayed(const Duration(milliseconds: 500));
+                    LoadStore();
+                    await Future.delayed(const Duration(milliseconds: 100));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text("Import successful"),
+                    ));
+                  }
+                }
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text("Import failed: $e"),
+                  backgroundColor: Colors.red,
                 ));
               }
             },
@@ -210,28 +233,35 @@ class Settings extends StatelessWidget {
           Container(height: 16),
           header(context, "About"),
           Container(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: RichText(
               text: TextSpan(
-                style: Theme.of(context).textTheme.bodyText2,
+                style: Theme.of(context).textTheme.bodyMedium,
                 children: md2map(flavour.about).map((map) {
-                  if (map["type"] == "link")
+                  if (map["type"] == "link") {
                     return TextSpan(
                       recognizer: TapGestureRecognizer()
-                        ..onTap = () {
-                          launch(map["link"]);
+                        ..onTap = () async {
+                          final link = map["link"];
+                          if (link != null) {
+                            final uri = Uri.tryParse(link);
+                            if (uri != null) {
+                              await launchUrl(uri);
+                            }
+                          }
                         },
                       text: map["value"],
                       style: Theme.of(context)
                           .textTheme
-                          .bodyText2
-                          .copyWith(color: Colors.blue),
+                          .bodyMedium
+                          ?.copyWith(color: Colors.blue),
                     );
-                  else
+                  } else {
                     return TextSpan(
                       text: map["value"],
-                      style: Theme.of(context).textTheme.bodyText2,
+                      style: Theme.of(context).textTheme.bodyMedium,
                     );
+                  }
                 }).toList(),
               ),
             ),

@@ -1,5 +1,6 @@
-import 'dart:io';
-import 'package:flutter/material.dart';
+
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/services.dart';
 
 import 'package:flutter_displaymode/flutter_displaymode.dart';
@@ -12,23 +13,28 @@ void main() async {
   runApp(
     StoreKeeper(
       store: OlamStore(),
-      child: OlamApp(),
+      child: const OlamApp(),
     ),
   );
 }
 
 void initDisplayMode() async {
-  if (Platform.isAndroid) {
+  if (!kIsWeb && Platform.isAndroid) {
     try {
       var modes = await FlutterDisplayMode.supported;
       modes.sort((a, b) => (a.height * a.width * a.refreshRate)
           .compareTo(b.height * b.width * b.refreshRate));
-      await FlutterDisplayMode.setMode(modes.last);
-    } catch (e) {}
+      await FlutterDisplayMode.setPreferredMode(modes.last);
+    } catch (e) {
+      // ignore: avoid_print
+      print(e);
+    }
   }
 }
 
 class OlamApp extends StatefulWidget {
+  const OlamApp({Key? key}) : super(key: key);
+
   @override
   OlamAppState createState() {
     return OlamAppState();
@@ -40,7 +46,7 @@ class OlamAppState extends State<OlamApp> {
   void initState() {
     super.initState();
     LoadStore();
-    Future.delayed(Duration(seconds: 1), () => InitTTS());
+    Future.delayed(const Duration(seconds: 1), () => InitTTS());
   }
 
   @override
@@ -50,9 +56,9 @@ class OlamAppState extends State<OlamApp> {
       ToggleNightMode,
     ]);
 
-    OlamStore store = StoreKeeper.store;
+    OlamStore store = StoreKeeper.store as OlamStore;
 
-    var theme;
+    ThemeData theme;
     if (store.nightMode) {
       SystemChrome.setSystemUIOverlayStyle(
         SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
@@ -71,9 +77,9 @@ class OlamAppState extends State<OlamApp> {
       },
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Olam',
+        title: flavour.title,
         theme: theme,
-        home: Splash(),
+        home: const Splash(),
       ),
     );
   }

@@ -1,6 +1,9 @@
+// ignore_for_file: library_private_types_in_public_api
 import 'package:ditto/app.dart';
 
 class Main extends StatefulWidget {
+  const Main({Key? key}) : super(key: key);
+
   @override
   _MainState createState() => _MainState();
 }
@@ -12,25 +15,24 @@ class _MainState extends State<Main> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: PreferredSize(
+        preferredSize: Size.fromHeight(MediaQuery.of(context).padding.top + 60),
         child: Container(
           padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          height: 80,
           child: Align(
             alignment: Alignment.center,
             child: Text(
               flavour.title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headline6,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 28),
             ),
           ),
         ),
-        preferredSize: Size.fromHeight(MediaQuery.of(context).padding.top + 80),
       ),
       body: [
-        () => Search(),
-        () => Bookmarks(),
-        () => Index(),
-        () => Settings(),
+        () => const Search(),
+        () => const Bookmarks(),
+        () => const Index(),
+        () => const Settings(),
       ][index](),
       bottomNavigationBar: Theme(
         data: Theme.of(context),
@@ -43,20 +45,20 @@ class _MainState extends State<Main> {
           type: BottomNavigationBarType.fixed,
           items: [
             BottomNavigationBarItem(
-              icon: Icon(FeatherIcons.search),
-              title: Text(flavour.searchTab),
+              icon: const Icon(Icons.search),
+              label: flavour.searchTab,
             ),
             BottomNavigationBarItem(
-              icon: Icon(FeatherIcons.bookmark),
-              title: Text(flavour.bookmarkTab),
+              icon: const Icon(Icons.bookmark_border),
+              label: flavour.bookmarkTab,
             ),
             BottomNavigationBarItem(
-              icon: Icon(FeatherIcons.list),
-              title: Text(flavour.wordIndexTab),
+              icon: const Icon(Icons.list),
+              label: flavour.wordIndexTab,
             ),
             BottomNavigationBarItem(
-              icon: Icon(FeatherIcons.settings),
-              title: Text(flavour.settingsTab),
+              icon: const Icon(Icons.settings),
+              label: flavour.settingsTab,
             ),
           ],
         ),
