@@ -1,0 +1,9 @@
+const String appTitle = "My Dictionary";
+const String appName = "custom_dict";
+const String searchHint = "Search a word...";
+const String searchTab = "Search";
+const String bookmarkTab = "Bookmarks";
+const String wordIndexTab = "Words";
+const String settingsTab = "Settings";
+const String aboutText = "This is a custom dictionary app template.";
+const String phoneticLanguage = "english"; // english, malayalam, or kannada

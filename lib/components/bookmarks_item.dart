@@ -1,5 +1,5 @@
-import 'package:feather_icons_flutter/feather_icons_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:ditto/app.dart';
+
 
 class BookmarksItem extends StatelessWidget {
   final String title;
@@ -7,17 +7,22 @@ class BookmarksItem extends StatelessWidget {
   final VoidCallback onPress;
   final VoidCallback onDismiss;
 
-  BookmarksItem({this.title, this.subtitle, this.onDismiss, this.onPress});
+  const BookmarksItem({Key? key, 
+    required this.title,
+    required this.subtitle,
+    required this.onDismiss,
+    required this.onPress,
+  }) : super(key: key);
 
   Widget bullet() {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.black54,
         shape: BoxShape.circle,
       ),
       height: 4.0,
       width: 4.0,
-      margin: EdgeInsets.symmetric(horizontal: 4.0),
+      margin: const EdgeInsets.symmetric(horizontal: 4.0),
     );
   }
 
@@ -29,15 +34,15 @@ class BookmarksItem extends StatelessWidget {
         onDismiss();
       },
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(4.0)),
+            borderRadius: const BorderRadius.all(Radius.circular(4.0)),
             color: Theme.of(context).cardColor,
             boxShadow: [
               BoxShadow(
                 color: Theme.of(context).primaryColor.withAlpha(20),
-                offset: Offset(0.0, 2.0),
+                offset: const Offset(0.0, 2.0),
                 blurRadius: 3.0,
                 spreadRadius: 0.0,
               )
@@ -46,7 +51,7 @@ class BookmarksItem extends StatelessWidget {
           child: Material(
             type: MaterialType.transparency,
             child: ListTile(
-              leading: Icon(FeatherIcons.bookmark),
+              leading: const Icon(Icons.bookmark_border),
               title: Text(title),
               subtitle: Text(subtitle),
               onTap: onPress,

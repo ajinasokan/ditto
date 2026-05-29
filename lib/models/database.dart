@@ -7,33 +7,31 @@ class Database {
   List<Entry> entries;
 
   Database({
-    this.entries,
-  });
+    List<Entry>? entries,
+  }) : entries = entries ?? [];
 
-  void patch(Map _data) {
-    if (_data == null) return null;
-    entries = (_data['entries'] ?? [])
-        .map((i) => Entry.fromMap(i))
+  void patch(Map data) {
+    entries = (data['entries'] ?? [])
+        .map((i) => Entry.fromMap(i as Map))
         .toList()
         .cast<Entry>();
   }
 
   factory Database.fromMap(Map data) {
-    if (data == null) return null;
     return Database()..patch(data);
   }
 
   Map<String, dynamic> toMap() => {
-        'entries': entries?.map((i) => i.toMap())?.toList(),
+        'entries': entries.map((i) => i.toMap()).toList(),
       };
   String toJson() => json.encode(toMap());
   Map<String, dynamic> serialize() => {
-        'entries': entries.map((dynamic i) => i?.serialize()).toList(),
+        'entries': entries.map((i) => i.serialize()).toList(),
       };
 
   factory Database.clone(Database from) => Database(
         entries: from.entries,
       );
 
-  factory Database.fromJson(String data) => Database.fromMap(json.decode(data));
+  factory Database.fromJson(String data) => Database.fromMap(json.decode(data) as Map);
 }

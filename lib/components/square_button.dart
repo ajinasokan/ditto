@@ -5,17 +5,21 @@ class SquareButton extends StatelessWidget {
   final VoidCallback onPressed;
   final EdgeInsets padding;
 
-  SquareButton({this.icon, this.padding, this.onPressed});
+  const SquareButton({Key? key, 
+    required this.icon,
+    this.padding = EdgeInsets.zero,
+    required this.onPressed,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        customBorder: CircleBorder(),
+        customBorder: const CircleBorder(),
         onTap: onPressed,
         child: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
           ),
           padding: padding,

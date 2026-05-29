@@ -1,11 +1,11 @@
+// ignore_for_file: avoid_unnecessary_containers
 import 'package:ditto/app.dart';
-import 'package:feather_icons_flutter/feather_icons_flutter.dart';
-import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
-import 'package:store_keeper/store_keeper.dart';
+
 
 class Meaning extends StatefulWidget {
-  const Meaning();
+  const Meaning({Key? key}) : super(key: key);
 
   @override
   MeaningState createState() {
@@ -24,27 +24,27 @@ class MeaningState extends State<Meaning> {
     var store = (StoreKeeper.store as OlamStore);
     List<Widget> items = [
       Visibility(
-        child: header(store),
         visible:
-            store.selectedEntry.word.startsWith(new RegExp(r'[\.A-Za-z0-9]')),
+            store.selectedEntry.word.startsWith(RegExp(r'[\.A-Za-z0-9]')),
+        child: header(store),
       ),
       Container(height: 16.0),
     ];
 
     Map<String, List<Widget>> meaning = {};
-    store.selectedEntry.definitions.forEach((def) {
+    for (var def in store.selectedEntry.definitions) {
       if (meaning[def.partOfSpeech] == null) meaning[def.partOfSpeech] = [];
-      meaning[def.partOfSpeech].add(Container(height: 8.0));
-      meaning[def.partOfSpeech].add(listItem(def.definition));
-    });
-    (meaning.keys.toList()).forEach((pos) {
+      meaning[def.partOfSpeech]!.add(Container(height: 8.0));
+      meaning[def.partOfSpeech]!.add(listItem(def.definition));
+    }
+    for (var pos in (meaning.keys.toList())) {
       items.add(Container(height: 16.0));
       items.add(itemHeader(pos));
       items.add(Column(
         mainAxisSize: MainAxisSize.min,
-        children: meaning[pos],
+        children: meaning[pos]!,
       ));
-    });
+    }
 
     int bookmarkIndex =
         store.bookmarks.indexWhere((e) => e.word == store.selectedEntry.word);
@@ -56,7 +56,7 @@ class MeaningState extends State<Meaning> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(
           store.selectedEntry.word,
-          style: Theme.of(context).textTheme.bodyText2.copyWith(fontSize: 18),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 18),
         ),
         actions: <Widget>[
           Builder(
@@ -65,15 +65,15 @@ class MeaningState extends State<Meaning> {
                 bookmarkIndex != -1 ? Icons.bookmark : Icons.bookmark_border,
               ),
               onPressed: () {
-                Scaffold.of(context).removeCurrentSnackBar();
+                ScaffoldMessenger.of(context).removeCurrentSnackBar();
                 if (bookmarkIndex != -1) {
                   RemoveFromBookmarks(bookmarkIndex);
-                  Scaffold.of(context).showSnackBar(
-                      SnackBar(content: Text("Removed from bookmarks")));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Removed from bookmarks")));
                 } else {
                   AddToBookmarks(store.selectedEntry);
-                  Scaffold.of(context).showSnackBar(
-                      SnackBar(content: Text("Added to bookmarks")));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Added to bookmarks")));
                 }
               },
             ),
@@ -81,24 +81,24 @@ class MeaningState extends State<Meaning> {
         ],
       ),
       body: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
         child: ListView(
           children: <Widget>[
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(4.0)),
+                borderRadius: const BorderRadius.all(Radius.circular(4.0)),
                 color: Theme.of(context).cardColor,
                 boxShadow: [
                   BoxShadow(
                     color: Theme.of(context).primaryColor.withAlpha(20),
-                    offset: Offset(0.0, 2.0),
+                    offset: const Offset(0.0, 2.0),
                     blurRadius: 3.0,
                     spreadRadius: 0.0,
                   )
                 ],
               ),
               child: Container(
-                padding: EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: items,
@@ -119,8 +119,8 @@ class MeaningState extends State<Meaning> {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         children: <Widget>[
           Container(width: 8.0),
-          Icon(
-            FeatherIcons.circle,
+          const Icon(
+            Icons.circle_outlined,
             size: 10.0,
           ),
           Container(width: 8.0),
@@ -128,13 +128,13 @@ class MeaningState extends State<Meaning> {
             child: Builder(
               builder: (ctx) => InkWell(
                 onTap: () {
-                  Clipboard.setData(new ClipboardData(text: text));
-                  Scaffold.of(ctx).showSnackBar(
-                      SnackBar(content: Text('Text copied to clipboard')));
+                  Clipboard.setData(ClipboardData(text: text));
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(content: Text('Text copied to clipboard')));
                 },
                 child: SelectableText(
                   text,
-                  style: Theme.of(context).textTheme.bodyText1.copyWith(
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontSize: 16.0,
                       ),
                 ),
@@ -151,18 +151,18 @@ class MeaningState extends State<Meaning> {
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: Theme.of(context).textTheme.caption.color.withAlpha(30),
+            color: Theme.of(context).textTheme.bodySmall?.color?.withAlpha(30) ?? Colors.transparent,
             width: 0.5,
           ),
         ),
       ),
-      padding: EdgeInsets.only(bottom: 12),
-      margin: EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: <Widget>[
           Text(
             text,
-            style: Theme.of(context).textTheme.bodyText1.copyWith(
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontStyle: FontStyle.italic,
                   fontSize: 16.0,
                 ),
@@ -184,15 +184,15 @@ class MeaningState extends State<Meaning> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Icon(FeatherIcons.radio, size: 20),
+                const Icon(Icons.radio_button_checked, size: 20),
                 Container(width: 8.0),
                 Text(
                   "Listen ",
-                  style: Theme.of(context).textTheme.bodyText2,
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 Text(
                   "(Locale: ${store.selectedTTSLanguage})",
-                  style: Theme.of(context).textTheme.subtitle2.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontSize: 12,
                       ),
                 ),

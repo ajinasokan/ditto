@@ -1,7 +1,7 @@
+// ignore_for_file: use_build_context_synchronously
 import 'dart:typed_data';
 
 import 'package:ditto/app.dart';
-import 'package:flutter_raw_assets/flutter_raw_assets.dart';
 import 'package:dart_phonetics/dart_phonetics.dart';
 
 class LoadWords extends Mutation<OlamStore> {
@@ -9,11 +9,27 @@ class LoadWords extends Mutation<OlamStore> {
 
   LoadWords(this.context);
 
+  @override
   exec() async {
     var data =
         await DefaultAssetBundle.of(context).loadString("assets/words.bin");
     store.words.clear();
     store.words.addAll(data.split("\n"));
+
+    // Pre-parse words into List<Word> for fast scrolling and O(1) lookups
+    store.parsedWords.clear();
+    for (int i = 0; i < store.words.length; i++) {
+      final line = store.words[i].trim();
+      if (line.isEmpty) continue;
+      final parts = line.split("\t");
+      if (parts.length >= 3) {
+        store.parsedWords.add(Word(
+          word: parts[1],
+          offset: int.parse(parts[0]),
+          definitionCount: int.parse(parts[2]),
+        ));
+      }
+    }
 
     data = await DefaultAssetBundle.of(context).loadString("assets/hashes.bin");
     store.hashes.clear();
@@ -26,37 +42,38 @@ class FetchMeaning extends Mutation<OlamStore> {
 
   FetchMeaning(this.selectedWord);
 
+  @override
   void exec() async {
     // find length of the block
     final packLenBytes = await FlutterRawAssets.getBytes(
         "assets/defs.bin", selectedWord.offset, 4);
 
-    int packLen = packLenBytes.buffer.asByteData().getInt32(0);
+    int packLen = ByteData.sublistView(packLenBytes).getInt32(0);
 
     // read the whole block
-    final buffer = await FlutterRawAssets.getBytes(
+    final bytes = await FlutterRawAssets.getBytes(
         "assets/defs.bin", selectedWord.offset + 4, packLen);
 
-    Uint8List bytes = Uint8List.view(buffer.buffer, 0, packLen);
+    final byteData = ByteData.sublistView(bytes);
     int offset = 0;
-    var wordLen = bytesToInt(bytes.sublist(offset, offset + 4));
+    var wordLen = byteData.getInt32(offset);
     offset += 4;
     var word = utf8.decode(bytes.sublist(offset, offset + wordLen));
     offset += wordLen;
-    var infoLen = bytesToInt(bytes.sublist(offset, offset + 4));
+    var infoLen = byteData.getInt32(offset);
     offset += 4;
     var info = utf8.decode(bytes.sublist(offset, offset + infoLen));
     offset += infoLen;
 
     List<Definition> definitions = [];
-    var defLen = bytesToInt(bytes.sublist(offset, offset + 4));
+    var defCount = byteData.getInt32(offset);
     offset += 4;
-    for (int i = 0; i < defLen; i++) {
-      var defLen = bytesToInt(bytes.sublist(offset, offset + 4));
+    for (int i = 0; i < defCount; i++) {
+      var defLen = byteData.getInt32(offset);
       offset += 4;
       var definition = utf8.decode(bytes.sublist(offset, offset + defLen));
       offset += defLen;
-      var posLen = bytesToInt(bytes.sublist(offset, offset + 4));
+      var posLen = byteData.getInt32(offset);
       offset += 4;
       var partOfSpeech = utf8.decode(bytes.sublist(offset, offset + posLen));
       offset += posLen;
@@ -76,11 +93,6 @@ class FetchMeaning extends Mutation<OlamStore> {
     later(() => SetMeaning(entry));
     later(() => AddToRecent(entry));
   }
-
-  int bytesToInt(List<int> bytes) {
-    Int8List list = new Int8List.fromList(bytes);
-    return ByteData.view(list.buffer).getInt32(0);
-  }
 }
 
 class SearchWord extends Mutation<OlamStore> {
@@ -89,6 +101,9 @@ class SearchWord extends Mutation<OlamStore> {
   SearchWord(this.query);
 
   static Word getWordAt(int index, OlamStore store) {
+    if (index >= 0 && index < store.parsedWords.length) {
+      return store.parsedWords[index];
+    }
     var entry = store.words[index].split("\t");
     return Word(
       word: entry[1],
@@ -97,7 +112,7 @@ class SearchWord extends Mutation<OlamStore> {
     );
   }
 
-  int get totalLength => store.words.length;
+  int get totalLength => store.parsedWords.length;
 
   static int binarySearch(
       String Function(int) itemGetter, int count, String value) {
@@ -121,7 +136,7 @@ class SearchWord extends Mutation<OlamStore> {
       String Function(int) itemGetter, int count, String item) {
     int min = 0;
     int max = count;
-    int mid;
+    int mid = 0;
     while (min < max) {
       mid = min + ((max - min) >> 1);
       int comp = itemGetter(mid).compareTo(item);
@@ -141,6 +156,7 @@ class SearchWord extends Mutation<OlamStore> {
     return mid;
   }
 
+  @override
   void exec() {
     store.query = query;
     store.searchResults.clear();
@@ -163,9 +179,9 @@ class SearchWord extends Mutation<OlamStore> {
 
     // exact match search
     int mid = binarySearch(
-      (i) => store.words[i].split("\t")[1].toLowerCase(),
-      store.words.length,
-      query.toLowerCase(),
+      (i) => store.parsedWords[i].word.toLowerCase(),
+      store.parsedWords.length,
+      query,
     );
     if (mid != -1) {
       var endIndex = mid + 30 < totalLength ? mid + 30 : totalLength;
@@ -176,9 +192,9 @@ class SearchWord extends Mutation<OlamStore> {
       return;
     }
 
-    final isKannada = (String input) =>
+    bool isKannada(String input) =>
         input.codeUnitAt(0) >= 3200 && input.codeUnitAt(0) <= 3327;
-    final isMalayalam = (String input) =>
+    bool isMalayalam(String input) =>
         input.codeUnitAt(0) >= 3328 && input.codeUnitAt(0) <= 3455;
 
     if (isKannada(query)) {
@@ -213,6 +229,7 @@ class SetMeaning extends Mutation<OlamStore> {
 
   SetMeaning(this.entry);
 
+  @override
   void exec() {
     store.selectedEntry = entry;
   }

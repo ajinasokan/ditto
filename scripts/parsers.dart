@@ -7,81 +7,100 @@ import 'utils.dart';
 import 'package:csv/csv.dart';
 import 'package:yaml/yaml.dart';
 
+File findFile(String filename) {
+  if (File(filename).existsSync()) return File(filename);
+  if (File("scripts/$filename").existsSync()) return File("scripts/$filename");
+  if (File("../$filename").existsSync()) return File("../$filename");
+  try {
+    final scriptUri = Platform.script;
+    if (scriptUri.isScheme("file")) {
+      final scriptDir = File(scriptUri.toFilePath()).parent.path;
+      final localFile = File("$scriptDir/$filename");
+      if (localFile.existsSync()) return localFile;
+      final parentLocalFile = File("$scriptDir/../$filename");
+      if (parentLocalFile.existsSync()) return parentLocalFile;
+    }
+  } catch (_) {}
+  return File(filename);
+}
+
 List<Entry> parseAlar() {
   log("alar", "loading");
-  var corpus = File("alar.yaml").readAsStringSync();
+  var corpus = findFile("alar.yaml").readAsStringSync();
   log("alar", "parsing");
 
-  YamlList entries = loadYaml(corpus);
+  YamlList entries = loadYaml(corpus) as YamlList;
 
   Map<String, Entry> entryMap = {};
-  // Map<String, String> phoneticMap = {};
   List<Entry> words = [];
-  entries.forEach((entry) {
+  for (var entry in entries) {
+    if (entry is! Map) continue;
+    final entryKey = entry["entry"] as String?;
+    if (entryKey == null) continue;
+    
     Entry alarEntry;
-    if (entryMap.containsKey(entry["entry"])) {
-      alarEntry = entryMap[entry["entry"]];
+    if (entryMap.containsKey(entryKey)) {
+      alarEntry = entryMap[entryKey]!;
     } else {
       alarEntry = Entry();
       words.add(alarEntry);
-      entryMap[entry["entry"]] = alarEntry;
+      entryMap[entryKey] = alarEntry;
     }
 
-    alarEntry.word = entry["entry"];
-    alarEntry.info = entry["info"];
-    alarEntry.phone = entry["phone"];
-    // for (var codeUnit in alarEntry.phone.codeUnits) {
-    //   final char = String.fromCharCode(codeUnit);
-    //   phoneticMap[char] = "";
-    // }
+    alarEntry.word = entryKey;
+    alarEntry.info = (entry["info"] ?? "") as String;
+    alarEntry.phone = (entry["phone"] ?? "") as String;
     alarEntry.hash = KNPhone.instance.encode(alarEntry.word);
-    alarEntry.definitions ??= [];
-    for (int i = 0; i < entry["defs"].length; i++) {
-      var def = Definition();
-      def.partOfSpeech = entry["defs"][i]["type"];
-      def.definition = entry["defs"][i]["entry"];
-      alarEntry.definitions.add(def);
+    alarEntry.definitions = [];
+    final defs = entry["defs"] as List?;
+    if (defs != null) {
+      for (int i = 0; i < defs.length; i++) {
+        var def = Definition();
+        def.partOfSpeech = (defs[i]["type"] ?? "") as String;
+        def.definition = (defs[i]["entry"] ?? "") as String;
+        alarEntry.definitions.add(def);
+      }
     }
-  });
-  // print(phoneticMap.keys.toList());
+  }
   log("alar count", words.length);
   return words;
 }
 
 List<Entry> parseDatuk() {
   log("datuk", "loading");
-  var corpus = File("datuk.yaml").readAsStringSync();
+  var corpus = findFile("datuk.yaml").readAsStringSync();
   log("datuk", "parsing");
 
-  YamlList entries = loadYaml(corpus);
+  YamlList entries = loadYaml(corpus) as YamlList;
 
   List<Entry> words = [];
-  entries.forEach((entry) {
+  for (var entry in entries) {
+    if (entry is! Map) continue;
     var datukEntry = Entry();
-    datukEntry.word = entry["entry"];
+    datukEntry.word = (entry["entry"] ?? "") as String;
     datukEntry.hash = MLPhone.instance.encode(datukEntry.word);
-    datukEntry.info = entry["info"];
+    datukEntry.info = (entry["info"] ?? "") as String;
     datukEntry.definitions = [];
-    for (int i = 0; i < entry["defs"].length; i++) {
-      var def = Definition();
-      def.partOfSpeech = entry["defs"][i]["type"];
-      def.definition = entry["defs"][i]["entry"];
-      datukEntry.definitions.add(def);
+    final defs = entry["defs"] as List?;
+    if (defs != null) {
+      for (int i = 0; i < defs.length; i++) {
+        var def = Definition();
+        def.partOfSpeech = (defs[i]["type"] ?? "") as String;
+        def.definition = (defs[i]["entry"] ?? "") as String;
+        datukEntry.definitions.add(def);
+      }
     }
     words.add(datukEntry);
-  });
+  }
   log("datuk count", words.length);
   return words;
 }
 
 List<Entry> parseOlam() {
   log("csv", "loading");
-  String csv = File("olam.csv").readAsStringSync();
+  String csv = findFile("olam.csv").readAsStringSync();
   log("csv", "parsing");
-  List<List<dynamic>> items = const CsvToListConverter().convert(
-    csv,
-    fieldDelimiter: "	",
-  );
+  List<List<dynamic>> items = Csv(fieldDelimiter: "\t").decode(csv);
   log("count", items.length);
 
   log("dict", "building structures");
@@ -97,7 +116,7 @@ List<Entry> parseOlam() {
 
     Entry word;
     if (map.containsKey(itemWord)) {
-      word = map[itemWord];
+      word = map[itemWord]!;
     } else {
       word = Entry();
       word.definitions = [];
@@ -114,5 +133,49 @@ List<Entry> parseOlam() {
     word.definitions.add(def);
   }
   log("olam count", words.length);
+  return words;
+}
+
+List<Entry> parseSample() {
+  log("sample", "loading");
+  var corpus = findFile("sample_data/sample.yaml").readAsStringSync();
+  log("sample", "parsing");
+
+  YamlList entries = loadYaml(corpus) as YamlList;
+
+  Map<String, Entry> entryMap = {};
+  List<Entry> words = [];
+  final metaPhone = DoubleMetaphone.withMaxLength(12);
+
+  for (var entry in entries) {
+    if (entry is! Map) continue;
+    final entryKey = entry["entry"] as String?;
+    if (entryKey == null) continue;
+    
+    Entry sampleEntry;
+    if (entryMap.containsKey(entryKey)) {
+      sampleEntry = entryMap[entryKey]!;
+    } else {
+      sampleEntry = Entry();
+      words.add(sampleEntry);
+      entryMap[entryKey] = sampleEntry;
+    }
+
+    sampleEntry.word = entryKey;
+    sampleEntry.info = (entry["info"] ?? "") as String;
+    sampleEntry.phone = (entry["phone"] ?? "") as String;
+    sampleEntry.hash = metaPhone.encode(sampleEntry.word)?.primary ?? "";
+    sampleEntry.definitions = [];
+    final defs = entry["defs"] as List?;
+    if (defs != null) {
+      for (int i = 0; i < defs.length; i++) {
+        var def = Definition();
+        def.partOfSpeech = (defs[i]["type"] ?? "") as String;
+        def.definition = (defs[i]["entry"] ?? "") as String;
+        sampleEntry.definitions.add(def);
+      }
+    }
+  }
+  log("sample count", words.length);
   return words;
 }

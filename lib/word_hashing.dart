@@ -99,7 +99,6 @@ class MLPhone {
     "മ്പ": "MP",
     "റ്റ": "T",
     "ന്റ": "NT",
-    "ന്ത": "N0",
     "്രി": "R",
     "്രു": "R",
   };
@@ -127,23 +126,23 @@ class MLPhone {
   final regexKey1 = RegExp(r'[2,4-9]');
   final regexNonMalayalam = RegExp(r'[^\u0D00-\u0D7F]');
   final regexAlphaNum = RegExp(r'[^0-9A-Z]');
-  RegExp modCompounds;
-  RegExp modConsonants;
-  RegExp modVowels;
+  late RegExp modCompounds;
+  late RegExp modConsonants;
+  late RegExp modVowels;
 
   MLPhone() {
     List<String> mods = modifiers.keys.toList();
 
     List<String> glyphs = compounds.keys.toList();
     modCompounds =
-        RegExp('((' + glyphs.join("|") + ')(' + mods.join('|') + '))');
+        RegExp('((${glyphs.join("|")})(${mods.join('|')}))');
 
     glyphs = consonants.keys.toList();
     modConsonants =
-        RegExp('((' + glyphs.join("|") + ')(' + mods.join('|') + '))');
+        RegExp('((${glyphs.join("|")})(${mods.join('|')}))');
 
     glyphs = vowels.keys.toList();
-    modVowels = RegExp('((' + glyphs.join("|") + ')(' + mods.join('|') + '))');
+    modVowels = RegExp('((${glyphs.join("|")})(${mods.join('|')}))');
   }
 
   String encode(String input) {
@@ -157,25 +156,25 @@ class MLPhone {
     input = input.trim().replaceAll(regexNonMalayalam, "");
     input = _replaceModifiedGlyphs(input, compounds, modCompounds);
     compounds.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     input = _replaceModifiedGlyphs(input, consonants, modConsonants);
     input = _replaceModifiedGlyphs(input, vowels, modVowels);
     consonants.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     vowels.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     chillus.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     modifiers.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     input = input.replaceAll(regexAlphaNum, "");
     input =
-        input.replaceAll(RegExp(r'^(A|V|T|S|U|M|O)L(K|S)'), '\1' + '0' + '\2');
+        input.replaceAll(RegExp(r'^(A|V|T|S|U|M|O)L(K|S)'), '1' '0' '2');
     return input;
   }
 
@@ -183,8 +182,9 @@ class MLPhone {
       String input, Map<String, String> glyphs, RegExp r) {
     r.allMatches(input).forEach((m) {
       for (var i = 0; i < m.groupCount; i++) {
-        if (glyphs.containsKey(m.group(i))) {
-          input = input.replaceAll(m.group(i), glyphs[m.group(i)]);
+        final val = m.group(i);
+        if (val != null && glyphs.containsKey(val)) {
+          input = input.replaceAll(val, glyphs[val]!);
         }
       }
     });
@@ -299,23 +299,23 @@ class KNPhone {
   final regexKey1 = RegExp(r'[2,4-9]');
   final regexNonKannada = RegExp(r'[\P{Kannada}]');
   final regexAlphaNum = RegExp(r'[^0-9A-Z]');
-  RegExp modCompounds;
-  RegExp modConsonants;
-  RegExp modVowels;
+  late RegExp modCompounds;
+  late RegExp modConsonants;
+  late RegExp modVowels;
 
   KNPhone() {
     List<String> mods = modifiers.keys.toList();
 
     List<String> glyphs = compounds.keys.toList();
     modCompounds =
-        RegExp('((' + glyphs.join("|") + ')(' + mods.join('|') + '))');
+        RegExp('((${glyphs.join("|")})(${mods.join('|')}))');
 
     glyphs = consonants.keys.toList();
     modConsonants =
-        RegExp('((' + glyphs.join("|") + ')(' + mods.join('|') + '))');
+        RegExp('((${glyphs.join("|")})(${mods.join('|')}))');
 
     glyphs = vowels.keys.toList();
-    modVowels = RegExp('((' + glyphs.join("|") + ')(' + mods.join('|') + '))');
+    modVowels = RegExp('((${glyphs.join("|")})(${mods.join('|')}))');
   }
 
   String encode(String input) {
@@ -329,18 +329,18 @@ class KNPhone {
     input = input.trim().replaceAll(regexNonKannada, "");
     input = _replaceModifiedGlyphs(input, compounds, modCompounds);
     compounds.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     input = _replaceModifiedGlyphs(input, consonants, modConsonants);
     input = _replaceModifiedGlyphs(input, vowels, modVowels);
     consonants.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     vowels.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     modifiers.forEach((key, value) {
-      input = input.replaceAll(key, '{' + value + '}');
+      input = input.replaceAll(key, '{$value}');
     });
     input = input.replaceAll(regexAlphaNum, "");
     return input;
@@ -350,8 +350,9 @@ class KNPhone {
       String input, Map<String, String> glyphs, RegExp r) {
     r.allMatches(input).forEach((m) {
       for (var i = 0; i < m.groupCount; i++) {
-        if (glyphs.containsKey(m.group(i))) {
-          input = input.replaceAll(m.group(i), glyphs[m.group(i)]);
+        final val = m.group(i);
+        if (val != null && glyphs.containsKey(val)) {
+          input = input.replaceAll(val, glyphs[val]!);
         }
       }
     });

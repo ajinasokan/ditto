@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
 class LoadStore extends Mutation<OlamStore> {
+  @override
   Future<void> exec() async {
     var prefs = await SharedPreferences.getInstance();
     var json = prefs.getString("store");
@@ -15,6 +16,7 @@ class LoadStore extends Mutation<OlamStore> {
 }
 
 class SaveStore extends Mutation<OlamStore> {
+  @override
   exec() async {
     var prefs = await SharedPreferences.getInstance();
     prefs.setString("store", store.toJson());

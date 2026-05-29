@@ -11,7 +11,7 @@ export 'package:ditto/components/index.dart';
 export 'package:ditto/models/index.dart';
 export 'package:ditto/mutations/index.dart';
 export 'package:ditto/screens/index.dart';
-export 'package:feather_icons_flutter/feather_icons_flutter.dart';
+
 export 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 export 'package:flutter/material.dart';
 export 'package:flutter_tts/flutter_tts.dart';
@@ -20,41 +20,47 @@ export 'package:store_keeper/store_keeper.dart';
 export 'package:ditto/flavours.dart';
 export 'word_hashing.dart';
 export 'utils.dart';
+export 'utils/flutter_raw_assets.dart';
 
-Flavour flavour = OlamFlavour();
+
+Flavour flavour = CustomFlavour();
 var extraFontSize = 0.0;
 var fontFamily = "NotoSans";
 
 TextTheme textTheme(bool dark) => TextTheme(
       // app title
-      headline6: TextStyle(
+      titleLarge: TextStyle(
         fontSize: 32.0 + extraFontSize,
         fontWeight: FontWeight.w600,
         fontFamily: fontFamily,
+        color: dark ? Colors.white : Colors.black,
       ),
-      subtitle2: TextStyle(
-        color: Colors.grey.shade500,
+      titleSmall: TextStyle(
+        color: dark ? Colors.grey.shade400 : Colors.grey.shade500,
         fontSize: 14.0 + extraFontSize,
         fontWeight: FontWeight.w600,
         fontFamily: fontFamily,
       ),
       // list title sub text, bottom navigation text
-      bodyText2: TextStyle(
+      bodyMedium: TextStyle(
         fontSize: 14.0 + extraFontSize,
         fontFamily: fontFamily,
+        color: dark ? Colors.white : Colors.black,
       ),
-      bodyText1: TextStyle(
+      bodyLarge: TextStyle(
         fontSize: 14.0 + extraFontSize,
         letterSpacing: 1.03,
         height: 1.2,
         fontFamily: fontFamily,
+        color: dark ? Colors.white : Colors.black,
       ),
       // list tile main text, text fields text, text field hint
-      subtitle1: TextStyle(
+      titleMedium: TextStyle(
         fontSize: 16.0 + extraFontSize,
         fontFamily: fontFamily,
+        color: dark ? Colors.white : Colors.black,
       ),
-      caption: TextStyle(
+      bodySmall: TextStyle(
         color: dark ? Colors.grey.shade200 : Colors.grey.shade700,
         fontSize: 14.0 + extraFontSize,
         fontWeight: FontWeight.w600,
@@ -63,18 +69,36 @@ TextTheme textTheme(bool dark) => TextTheme(
     );
 
 var darkTheme = ThemeData.dark().copyWith(
-  toggleableActiveColor: Colors.blue,
-  accentColor: Colors.blueAccent,
+  colorScheme: const ColorScheme.dark(
+    secondary: Colors.blueAccent,
+  ),
   textTheme: textTheme(true),
+  snackBarTheme: SnackBarThemeData(
+    backgroundColor: Colors.grey.shade900,
+    contentTextStyle: TextStyle(
+      color: Colors.white,
+      fontFamily: fontFamily,
+      fontSize: 14.0 + extraFontSize,
+    ),
+  ),
 );
 
 var lightTheme = ThemeData(
-  primarySwatch: Colors.blue,
-  primaryColorBrightness: Brightness.light,
-  primaryColor: Colors.black,
+  colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.blue).copyWith(
+    brightness: Brightness.light,
+    primary: Colors.black,
+  ),
   textTheme: textTheme(false),
+  snackBarTheme: SnackBarThemeData(
+    backgroundColor: Colors.grey.shade900,
+    contentTextStyle: TextStyle(
+      color: Colors.white,
+      fontFamily: fontFamily,
+      fontSize: 14.0 + extraFontSize,
+    ),
+  ),
 );
 
 mixin StoreAccess<T extends StatefulWidget> on State<T> {
-  OlamStore get store => StoreKeeper.store;
+  OlamStore get store => StoreKeeper.store as OlamStore;
 }

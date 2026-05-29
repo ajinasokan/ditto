@@ -32,10 +32,11 @@ void serialize(
   List<int> indexBuffer = [];
   for (int i = 0; i < offsets.length; i++) {
     var item = offsets[i];
-    if (i == offsets.length - 1)
+    if (i == offsets.length - 1) {
       indexBuffer.addAll(utf8.encode(item.join("\t")));
-    else
-      indexBuffer.addAll(utf8.encode(item.join("\t") + "\n"));
+    } else {
+      indexBuffer.addAll(utf8.encode("${item.join("\t")}\n"));
+    }
   }
 
   var w = File(indexFile);
@@ -49,10 +50,11 @@ void serializeHashes(
   List<int> hashBuffer = [];
   for (int i = 0; i < words.length; i++) {
     var item = [words[i].hash, words[i].index];
-    if (i == words.length - 1)
+    if (i == words.length - 1) {
       hashBuffer.addAll(utf8.encode(item.join("\t")));
-    else
-      hashBuffer.addAll(utf8.encode(item.join("\t") + "\n"));
+    } else {
+      hashBuffer.addAll(utf8.encode("${item.join("\t")}\n"));
+    }
   }
   var w = File(hashFile);
   w.writeAsBytesSync(hashBuffer, flush: true);
@@ -62,9 +64,9 @@ List<List<String>> deserializeWords(String indexFile) {
   var index = File(indexFile).readAsStringSync();
   var items = index.split("\n");
   List<List<String>> offsets = [];
-  items.forEach((item) {
+  for (var item in items) {
     offsets.add(item.split("\t"));
-  });
+  }
   return offsets;
 }
 

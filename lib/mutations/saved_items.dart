@@ -5,6 +5,7 @@ class AddToRecent extends Mutation<OlamStore> {
 
   AddToRecent(this.entry);
 
+  @override
   void exec() {
     int index = store.recent.indexWhere((item) => item.word == entry.word);
     if (index != -1) store.recent.removeAt(index);
@@ -18,6 +19,7 @@ class RemoveFromRecent extends Mutation<OlamStore> {
 
   RemoveFromRecent(this.index);
 
+  @override
   void exec() {
     store.recent.removeAt(index);
     later(() => SaveStore());
@@ -25,6 +27,7 @@ class RemoveFromRecent extends Mutation<OlamStore> {
 }
 
 class ClearRecent extends Mutation<OlamStore> {
+  @override
   void exec() {
     store.recent.clear();
     later(() => SaveStore());
@@ -36,6 +39,7 @@ class AddToBookmarks extends Mutation<OlamStore> {
 
   AddToBookmarks(this.entry);
 
+  @override
   void exec() {
     store.bookmarks.insert(0, entry);
     later(() => SaveStore());
@@ -47,6 +51,7 @@ class RemoveFromBookmarks extends Mutation<OlamStore> {
 
   RemoveFromBookmarks(this.index);
 
+  @override
   void exec() {
     store.bookmarks.removeAt(index);
     later(() => SaveStore());
@@ -54,6 +59,7 @@ class RemoveFromBookmarks extends Mutation<OlamStore> {
 }
 
 class ClearBookmarks extends Mutation<OlamStore> {
+  @override
   void exec() {
     store.bookmarks.clear();
     later(() => SaveStore());

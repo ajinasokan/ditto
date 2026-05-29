@@ -9,7 +9,7 @@ bool isAlphabet(String char) {
 
 List<Map<String, String>> md2map(String md) {
   List<Map<String, String>> items = [];
-  RegExp linkRegex = new RegExp(r"\[(.*?)\]\((.*?)\)");
+  RegExp linkRegex = RegExp(r"\[(.*?)\]\((.*?)\)");
 
   int pos = 0;
   for (var match in linkRegex.allMatches(md)) {
@@ -19,16 +19,17 @@ List<Map<String, String>> md2map(String md) {
     });
     items.add({
       "type": "link",
-      "value": match.group(1),
-      "link": match.group(2),
+      "value": match.group(1) ?? "",
+      "link": match.group(2) ?? "",
     });
     pos = match.end;
   }
-  if (pos < md.length)
+  if (pos < md.length) {
     items.add({
       "type": "text",
       "value": md.substring(pos, md.length),
     });
+  }
 
   return items;
 }
